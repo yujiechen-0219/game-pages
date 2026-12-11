@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14241e">
+<title>Bookshelf · Block Library</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --forest: #14241e;
+    --panel: #1d3329;
+    --line: #486958;
+    --mint: #d9efa9;
+    --paper: #f7efdb;
+    --ink: #263329;
+    --muted: #bdccbf;
+    font-family: system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--forest); color: #f4f5e9; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .6; }
+  :focus-visible { outline: 3px solid #a7cf68; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .shell { width: min(100% - 2rem, 70rem); margin-inline: auto; }
+  .masthead { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1.4rem; }
+  .brand { font-weight: 750; letter-spacing: .02em; }
+  .edition { color: var(--muted); font-size: .875rem; }
+  .shelf { padding-block: .9rem 2.5rem; }
+  .shelf-group { margin-top: 1.6rem; }
+  .shelf-group h2 { margin-bottom: .65rem; font-size: 1.12rem; }
+  .shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.8rem), 1fr)); gap: .55rem; margin: 0; padding: 0; list-style: none; }
+  .shelf-grid li { min-width: 0; }
+  .shelf-entry { display: flex; flex-direction: column; gap: .42rem; height: 100%; min-height: 6.7rem; padding: .78rem; border: 1px solid var(--line); border-radius: .65rem; color: #d2ddd1; background: #1a2c23; }
+  .shelf-entry strong { font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .shelf-label, .shelf-status { font-size: .77rem; color: var(--muted); }
+  .shelf-status { margin-top: auto; }
+  .shelf-open { border-color: #b8d18d; background: #2b4230; color: #f4f5e9; text-decoration: none; }
+  .shelf-open:hover { background: #36543a; }
+  .shelf-open .shelf-status { color: var(--mint); font-weight: 750; }
+  .shelf-return { display: inline-flex; align-items: center; text-decoration: none; margin-bottom: .75rem; }
+  .book { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: .85rem; }
+  .paper, .checks { min-width: 0; border-radius: 1rem; padding: clamp(1.1rem, 3.1vw, 2.2rem); }
+  .paper { color: var(--ink); background: var(--paper); }
+  .paper :focus-visible { outline-color: #346044; }
+  .checks { background: var(--panel); border: 1px solid var(--line); }
+  .book-title { display: flex; align-items: center; gap: 1rem; padding-bottom: 1.1rem; border-bottom: 1px solid #d7ceb5; }
+  .book-title img { width: 2.5rem; height: 2.5rem; object-fit: contain; image-rendering: pixelated; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font: 700 clamp(1.9rem, 4vw, 3rem)/1.06 Georgia, serif; letter-spacing: -.04em; }
+  h2 { font-size: 1.35rem; line-height: 1.3; }
+  h3 { font-size: 1.05rem; line-height: 1.4; }
+  .read-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .38rem .75rem; margin: .75rem 0 .65rem; }
+  .page-label { color: #4e6958; font-size: .82rem; font-weight: 750; }
+  .reading { font: 1.22rem/1.85 Georgia, serif; overflow-wrap: anywhere; }
+  .button { padding: .55rem .8rem; min-height: 2.7rem; color: inherit; border: 1px solid var(--line); border-radius: .55rem; background: transparent; font-weight: 650; }
+  .button:hover:not(:disabled) { background: #ffffff12; }
+  .button.primary { background: var(--mint); border-color: transparent; color: #172819; }
+  .button.primary:hover:not(:disabled) { background: #e6f3c7; }
+  .paper .button { border-color: #b8ba9e; font-size: .875rem; }
+  .paper .button:hover:not(:disabled) { background: #e7dfc6; }
+  .sentence { display: inline; color: inherit; background: none; border: 0; padding: .06rem 0; font: inherit; text-align: left; text-decoration: underline dotted #7d8e70; text-underline-offset: .23rem; }
+  .sentence:hover, .sentence[aria-pressed="true"] { color: #103e26; background: #d6e3b5; border-radius: .2rem; }
+  .paper details { border-top: 1px solid #d7ceb5; margin-top: .95rem; padding-top: .85rem; }
+  summary { cursor: pointer; font-weight: 650; }
+  .translations { padding-left: 1.6rem; margin: .75rem 0 0; }
+  .translations li { margin-bottom: .5rem; line-height: 1.55; }
+  dl { margin: .75rem 0 0; }
+  dt { font-weight: 700; }
+  dd { margin: .16rem 0 .7rem; line-height: 1.55; }
+  .attribution { margin-top: 1rem; color: #526357; font-size: .78rem; line-height: 1.55; }
+  .check-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: 1rem; }
+  .check-count { white-space: nowrap; color: var(--mint); font-size: .79rem; }
+  .question { margin-bottom: .65rem; }
+  .hint { margin-top: .55rem; color: var(--muted); font-size: .91rem; line-height: 1.55; }
+  .options { margin: .65rem 0 0; padding: 0; border: 0; min-width: 0; }
+  .option { display: flex; align-items: baseline; gap: .55rem; width: 100%; margin: 0 0 .4rem; padding: .65rem .72rem; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: .55rem; text-align: left; line-height: 1.4; font-weight: 475; }
+  label.option { cursor: pointer; }
+  .option:hover, .option:has(input:checked), .option[aria-pressed="true"] { background: #314a35; border-color: #a6bf83; }
+  .option input { flex: none; margin: 0; accent-color: var(--mint); }
+  .order-index { display: inline-grid; place-items: center; flex: 0 0 1.4rem; min-height: 1.4rem; border: 1px solid var(--line); border-radius: 50%; font-size: .76rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
+  .feedback { margin-top: .75rem; line-height: 1.55; color: #ffcfad; }
+  .feedback:empty { display: none; }
+  .feedback.correct { color: var(--mint); }
+  .success { color: var(--mint); }
+  .rune { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .rune input { min-width: 0; width: min(100%, 14rem); border: 1px solid #91a995; border-radius: .5rem; padding: .55rem; background: var(--forest); color: inherit; }
+  .pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5rem; padding: 1rem 0 2rem; }
+  .pager > :first-child { justify-self: start; }
+  .pager > :last-child { justify-self: end; }
+  .page-buttons { display: flex; gap: .24rem; }
+  .page-buttons button { min-width: 2.4rem; min-height: 2.6rem; padding: .15rem; border: 1px solid transparent; border-radius: .45rem; color: var(--muted); background: transparent; }
+  .page-buttons button:hover { border-color: var(--line); }
+  .page-buttons button[aria-current="page"] { background: var(--panel); border-color: #b8d18d; color: var(--mint); font-weight: 700; }
+  .page-buttons button.complete { color: var(--mint); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 46rem) {
+    .book { grid-template-columns: minmax(0, 1fr); }
+    .reading { font-size: 1.125rem; }
+    .shell { width: calc(100% - 1.25rem); }
+  }
+  @media (max-width: 33rem) {
+    .pager { grid-template-columns: 1fr 1fr; }
+    .page-buttons { grid-column: 1 / -1; grid-row: 1; justify-content: center; }
+    .edition { font-size: .78rem; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="masthead"><span class="brand">Block Library</span><span class="edition" lang="zh-CN">第一本书 · 阅读试用</span></header>
+  <main>
+    <section id="shelf" class="shelf" aria-labelledby="shelf-title">
+      <h1 id="shelf-title" tabindex="-1">Bookshelf</h1>
+      <div id="shelf-groups"></div>
+    </section>
+    <section id="read" aria-labelledby="book-title" hidden>
+      <a href="#shelf" class="button shelf-return">← Back to bookshelf</a>
+      <div class="book">
+        <article class="paper" aria-labelledby="book-title">
+          <div class="book-title"><img id="illustration" alt="" hidden><h1 id="book-title" tabindex="-1">Which Kind of Fun?</h1></div>
+          <div class="read-tools"><span id="page-label" class="page-label" role="status"></span><button id="listen" class="button" type="button" hidden>Read aloud</button></div>
+          <div id="reading"></div>
+        </article>
+        <section class="checks" aria-labelledby="check-title">
+          <div class="check-heading"><h2 id="check-title">Reading check</h2><span id="progress" class="check-count" role="status"></span></div>
+          <div id="activity"></div>
+        </section>
+      </div>
+      <nav class="pager" aria-label="Reading pages">
+        <button id="back" class="button" type="button">← Previous</button>
+        <div id="pages" class="page-buttons"></div>
+        <button id="next" class="button primary" type="button">Next page →</button>
+      </nav>
+    </section>
+    <noscript><p>Please turn on JavaScript to read and answer the questions.</p></noscript>
+  </main>
+</div>
+<script type="application/json" id="book-data">{"id":"R1","lesson":1,"no":1,"label":"Reading 1","title":"Which Kind of Fun?","from":"Adapted from: Hunicke, LeBlanc & Zubek, “MDA: A Formal Approach to Game Design and Game Research” (2004); Per Landin, “What is Minecraft?”, minecraft.net (2023).","paras":["In 2004, three people who made and studied video games wrote a paper together. Their names were Robin Hunicke, Marc LeBlanc and Robert Zubek. They had noticed a problem. People who design games, people who build them and people who study them were all talking about the same games. But they did not use the same words. A designer might say one thing, and a researcher might hear something else. The three writers wanted to build a bridge between these groups, so that everyone could talk about games more clearly.","One word caused more trouble than any other: “fun”. Almost everyone says that a good game is fun. But think about what that word really tells you. A roller coaster is fun. A hard puzzle can be fun. A birthday party is fun. These are very different feelings! When someone says “This game is fun,” it sounds as if they have explained something. But they have not said what kind of feeling they mean, or what in the game gives it to them. So the writers made a bold choice. They said they wanted to “move away from words like ‘fun’” and use clearer words instead.","Their new word was aesthetics (say es-THET-iks). In their paper, aesthetics means the feelings a player has while playing a game. Instead of one fuzzy word, they offered eight sharper ones. Sensation is the pleasure of seeing, hearing and touching: bright colours, a great sound, a game that feels good in your hands. Fantasy is the pleasure of pretending to be someone else, somewhere else. Narrative is the pull of a story that you want to follow to the end. Challenge is the feeling of facing something hard and trying to beat it.","The other four are just as different from each other. Fellowship is the pleasure of doing something together with other people. Discovery is the thrill of exploring a place you have never seen before. Expression is the joy of showing who you are through what you make or choose. The last one, Submission, may sound strange. The writers meant a game that you play simply to pass the time, the way some people play cards on a long train ride. The writers did not say that their list was complete. There could be other kinds of fun that are not on it.","To show how this works, the writers gave examples. Charades is a party game in which you act out a word without speaking while your team tries to guess it. The writers said it gives Fellowship, Expression and Challenge. The Sims is a computer game in which you look after the everyday lives of pretend people. The writers said it gives Discovery, Fantasy, Expression and Narrative. Notice that Expression appears in both lists, but everything else is different. Two games can both be called “fun” and still give very different feelings. The writers said that every game aims at several kinds of fun at once, some strongly and some only a little.","Now think about Minecraft. The game’s official website, which is written by the company that makes the game, has a guide for new players. It says that the world of Minecraft allows for “epic adventures, quiet meditations, and everything in between.” An epic adventure is a big, exciting journey. A quiet meditation is a calm, peaceful time to think. Those sound like very different feelings. So which kinds of fun does Minecraft really give? The answer might not be the same for every player, or even for the same player on different days.","This is why the paper matters, even for people who will never design a game. The next time you hear someone say “It’s fun!”—or the next time you hear yourself say it—you can stop and ask a better question: Which kind of fun? And what in the game makes me feel that way?"],"sents":[["In 2004, three people who made and studied video games wrote a paper together.","Their names were Robin Hunicke, Marc LeBlanc and Robert Zubek.","They had noticed a problem.","People who design games, people who build them and people who study them were all talking about the same games.","But they did not use the same words.","A designer might say one thing, and a researcher might hear something else.","The three writers wanted to build a bridge between these groups, so that everyone could talk about games more clearly."],["One word caused more trouble than any other: “fun”.","Almost everyone says that a good game is fun.","But think about what that word really tells you.","A roller coaster is fun.","A hard puzzle can be fun.","A birthday party is fun.","These are very different feelings!","When someone says “This game is fun,” it sounds as if they have explained something.","But they have not said what kind of feeling they mean, or what in the game gives it to them.","So the writers made a bold choice.","They said they wanted to “move away from words like ‘fun’” and use clearer words instead."],["Their new word was aesthetics (say es-THET-iks).","In their paper, aesthetics means the feelings a player has while playing a game.","Instead of one fuzzy word, they offered eight sharper ones.","Sensation is the pleasure of seeing, hearing and touching: bright colours, a great sound, a game that feels good in your hands.","Fantasy is the pleasure of pretending to be someone else, somewhere else.","Narrative is the pull of a story that you want to follow to the end.","Challenge is the feeling of facing something hard and trying to beat it."],["The other four are just as different from each other.","Fellowship is the pleasure of doing something together with other people.","Discovery is the thrill of exploring a place you have never seen before.","Expression is the joy of showing who you are through what you make or choose.","The last one, Submission, may sound strange.","The writers meant a game that you play simply to pass the time, the way some people play cards on a long train ride.","The writers did not say that their list was complete.","There could be other kinds of fun that are not on it."],["To show how this works, the writers gave examples.","Charades is a party game in which you act out a word without speaking while your team tries to guess it.","The writers said it gives Fellowship, Expression and Challenge.","The Sims is a computer game in which you look after the everyday lives of pretend people.","The writers said it gives Discovery, Fantasy, Expression and Narrative.","Notice that Expression appears in both lists, but everything else is different.","Two games can both be called “fun” and still give very different feelings.","The writers said that every game aims at several kinds of fun at once, some strongly and some only a little."],["Now think about Minecraft.","The game’s official website, which is written by the company that makes the game, has a guide for new players.","It says that the world of Minecraft allows for “epic adventures, quiet meditations, and everything in between.”","An epic adventure is a big, exciting journey.","A quiet meditation is a calm, peaceful time to think.","Those sound like very different feelings.","So which kinds of fun does Minecraft really give?","The answer might not be the same for every player, or even for the same player on different days."],["This is why the paper matters, even for people who will never design a game.","The next time you hear someone say “It’s fun!”—or the next time you hear yourself say it—you can stop and ask a better question: Which kind of fun?","And what in the game makes me feel that way?"]],"words":[["aesthetics","in game design: the feelings a player has while playing"],["sensation","something you feel through your senses"],["fellowship","being together with other people"],["expression","showing who you are"],["submission","here: playing just to pass the time"],["meditation","a quiet, calm time for thinking"]],"qs":[{"k":"pick","t":"FS","q":"What problem did the three writers notice?","ex":"They were all talking about the same games, but they did not use the same words.","a":"People who make, build and study games did not use the same words.","w":["Most video games were not fun enough.","Researchers did not want to study video games.","Game designers were working too slowly."]},{"k":"tap","t":"SA","q":"Tap the sentence that says what a person has NOT explained when they say “This game is fun.”","ex":"They have not said what kind of feeling they mean, or what in the game gives it to them.","a":[8]},{"k":"tap","t":"SA","q":"Tap the sentence that tells you what “aesthetics” means in the paper.","ex":"Aesthetics = the feelings a player has while playing.","a":[1]},{"k":"pick","t":"SA","q":"In the MDA paper, what does “Submission” mean?","ex":"A word can mean something special in one text. Here it means a game you play to pass the time.","a":"Playing a game simply to pass the time.","w":["Giving up when a game gets too hard.","Handing in your work to a teacher.","Always obeying the rules of a game."]},{"k":"pick","t":"FS","q":"Which kinds of fun does the paper list for Charades, but NOT for The Sims?","ex":"Charades: Fellowship, Expression, Challenge. The Sims: Discovery, Fantasy, Expression, Narrative.","a":"Fellowship and Challenge","w":["Expression","Fellowship only","Discovery and Narrative"]},{"k":"pick","t":"PL","q":"Who wrote the words “epic adventures, quiet meditations, and everything in between”?","ex":"Paragraph 6 says the words come from the official website, written by the company.","a":"Minecraft’s official website, written by the company that makes the game.","w":["The three writers of the MDA paper.","A player writing on the Minecraft Wiki.","The text doesn’t say who wrote them."]},{"k":"pick","t":"SA","q":"What better question does the text tell you to ask when someone says “It’s fun!”?","ex":"Paragraph 7 gives you the better question.","a":"Which kind of fun? And what in the game makes me feel that way?","w":["How long did you play it?","Is it more fun than school?","Who made the game?"]}],"qs2":[{"k":"order","idx":[0,1,2]},{"k":"order","idx":[6,7,8]},{"k":"cloze","s":3,"token":"Sensation","w":"sensation","opts":["sensation","submission","aesthetics","expression"]},{"k":"order","idx":[5,6,7]},{"k":"cloze","s":2,"token":"Fellowship","w":"fellowship","opts":["fellowship","meditation","submission","expression"]},{"k":"order","idx":[4,5,6]},{"k":"order","idx":[0,1,2]}],"translations":[["2004 年，三个又做游戏、又研究游戏的人一起写了一篇论文。","他们叫 Robin Hunicke、Marc LeBlanc 和 Robert Zubek。","他们注意到一个问题。","设计游戏的人、做游戏的人和研究游戏的人，谈的都是同样的游戏。","但他们用的词不一样。","设计师说的是一回事，研究者听到的可能是另一回事。","这三位作者想在这些人之间架一座桥，让大家谈游戏时说得更清楚。"],["有一个词惹的麻烦最多：“fun”（好玩）。","几乎每个人都说，好游戏就是好玩。","但想一想，这个词到底告诉了你什么。","过山车好玩。","一道难题也可以好玩。","生日派对好玩。","这些是非常不一样的感觉！","有人说“这个游戏好玩”，听起来好像解释了什么。","但他们没有说自己指的是哪种感觉，也没说游戏里的什么带来了这种感觉。","于是三位作者做了一个大胆的决定。","他们说，他们要“离开‘fun’这样的词”，改用更清楚的词。"],["他们的新词是 aesthetics（读作 es-THET-iks）。","在他们的论文里，aesthetics 指玩家玩游戏时的感觉。","他们用八个更清楚的词，代替了一个模糊的词。","Sensation（感官）是看、听、摸的快乐：鲜艳的颜色、好听的声音、拿在手里手感很好的游戏。","Fantasy（幻想）是假装自己是另一个人、在另一个地方的快乐。","Narrative（故事）是一个你想一直追到结尾的故事的吸引力。","Challenge（挑战）是面对难事、想办法战胜它的感觉。"],["另外四种，彼此也同样不一样。","Fellowship（伙伴）是和别人一起做一件事的快乐。","Discovery（发现）是探索一个从没见过的地方的兴奋。","Expression（表达）是通过自己做的东西、自己的选择，展示“我是谁”的快乐。","最后一种 Submission（打发时间），听起来可能有点奇怪。","作者指的是那种只为了打发时间而玩的游戏，就像有人在长途火车上打牌。","作者没有说这张单子已经全了。","可能还有别的乐趣，没在单子上。"],["为了说明这套办法怎么用，作者举了例子。","Charades（你比我猜）是一种派对游戏：你不说话，比划一个词，你的队友来猜。","作者说它带来 Fellowship、Expression 和 Challenge。","The Sims（模拟人生）是一款电脑游戏：你照顾一群虚拟人物的日常生活。","作者说它带来 Discovery、Fantasy、Expression 和 Narrative。","注意：Expression 两张单子里都有，但其他的全都不一样。","两个游戏都可以叫“好玩”，带来的感觉却可以很不一样。","作者说，每个游戏都同时瞄准好几种乐趣，有的很强，有的只有一点点。"],["现在想想 Minecraft。","游戏的官方网站是做这款游戏的公司写的，上面有一份给新玩家的指南。","它说 Minecraft 的世界里可以有“epic adventures, quiet meditations, and everything in between”（史诗般的冒险、安静的沉思，以及两者之间的一切）。","epic adventure 是一场又大又刺激的旅程。","quiet meditation 是一段安静、平和的思考时光。","这两种听起来是非常不一样的感觉。","那么，Minecraft 到底带来哪几种乐趣？","答案可能每个玩家都不一样，甚至同一个玩家在不同的日子也不一样。"],["这就是为什么这篇论文很重要——哪怕对永远不会去设计游戏的人也一样。","下次你听到有人说“真好玩！”——或者听到自己这么说——你可以停下来，问一个更好的问题：哪一种好玩？","还有，游戏里的什么让我有这种感觉？"]],"phrases":[[{"en":"build a bridge between","zh":"在……之间架起一座桥（让双方能沟通）"}],[{"en":"move away from","zh":"不再用……；离开……"}],[],[{"en":"pass the time","zh":"打发时间"}],[{"en":"look after","zh":"照顾"}],[],[]],"rune":{"rid":"R1","page":5,"word":"speaking","forms":["speaking"],"riddle":"The rune hides in a party game. You act out a word, but one thing is not allowed. Find it.","hint":"Read how you play Charades with your team."},"illustration":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAICAYAAADA+m62AAAALElEQVR4nGNggIIXxlr/QRgXH0UQFyZKEVwx0QqJtpqQOxmwAaIU4Q0WIAAALrx10VO8j64AAAAASUVORK5CYII="}</script>
+<script type="application/json" id="shelf-data">[{"name":"Part 1 · How Is a Game Built?","books":[{"id":"R1","label":"Reading 1","title":"Which Kind of Fun?"},{"id":"R2","label":"Reading 2","title":"The Creeper: A Mistake That Became Famous"},{"id":"R4","label":"Reading 3","title":"Does Minecraft Have a Goal?"}]},{"name":"Part 2 · Why Can’t We Stop—and Is It Good for Us?","books":[{"id":"R5","label":"Reading 4","title":"Fishing by Chance"},{"id":"R9","label":"Reading 5","title":"Why Do Children Love Minecraft? Three Answers"},{"id":"R10","label":"Reading 6","title":"A Family in Ohio"},{"id":"R11","label":"Reading 7","title":"The Creativity Experiment"},{"id":"R13","label":"Reading 8","title":"“Digital Heroin”?"},{"id":"R14","label":"Reading 9","title":"Tracing the Dopamine Claim"},{"id":"R15","label":"Reading 10","title":"Who Is Talking About Minecraft?"},{"id":"R27","label":"Reading 11","title":"Two Sources: A Wiki and a Broadcaster"},{"id":"R19","label":"Reading 12","title":"Lost in the Game"},{"id":"R16","label":"Reading 13","title":"What Makes Minecraft Different?"},{"id":"R12","label":"Reading 14","title":"Minecraft Goes to School"}]},{"name":"Part 3A · Postman’s Television","books":[{"id":"R17","label":"Reading 15","title":"Postman’s Warning: What We Love"},{"id":"R18","label":"Reading 16","title":"How Television Teaches"},{"id":"R20","label":"Reading 17","title":"Two Ways to Play"},{"id":"R21","label":"Reading 18","title":"The Voyage of the Mimi"}]},{"name":"Part 3B · Screens Postman Never Saw","books":[{"id":"R23","label":"Reading 19","title":"The Spotlight in Your Head"},{"id":"R24","label":"Reading 20","title":"The Feed That Never Ends"},{"id":"R25","label":"Reading 21","title":"The Goldfish Lie"},{"id":"R26","label":"Reading 22","title":"The Phone on the Desk"}]},{"name":"Part 4 · AI and the End","books":[{"id":"R22","label":"Reading 23","title":"Postman’s Last Warning"}]},{"name":"Reference","books":[{"id":"R3","label":"Reference A","title":"Day, Night and Light"},{"id":"R6","label":"Reference B","title":"Farming"},{"id":"R7","label":"Reference C","title":"Trading with Villagers"},{"id":"R8","label":"Reference D","title":"The Ender Dragon"}]}]</script>
+<script>
+'use strict';
+
+const book = JSON.parse(document.getElementById('book-data').textContent);
+const shelf = JSON.parse(document.getElementById('shelf-data').textContent);
+const pageCount = book.paras.length;
+const storageKey = 'block-library-reading-one-trial-v1';
+const $ = id => document.getElementById(id);
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    const index = Number.isInteger(saved?.index) && saved.index >= 0 && saved.index < pageCount ? saved.index : 0;
+    const complete = new Set(Array.isArray(saved?.complete) ? saved.complete.filter(item => Number.isInteger(item) && item >= 0 && item < pageCount) : []);
+    return {index, complete, runeSolved: saved?.runeSolved === true};
+  } catch {
+    return {index: 0, complete: new Set(), runeSolved: false};
+  }
+}
+
+const progress = loadProgress();
+const speechAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const pageButtons = [];
+let step = 'main';
+let chosenSentence = null;
+let sentenceOrder = [];
+let speaking = null;
+
+function saveProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({...progress, complete: [...progress.complete]}));
+  } catch {
+    // Reading remains available when the browser disables local storage.
+  }
+}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function button(text, action, className = 'button') {
+  const node = element('button', text, className);
+  node.type = 'button';
+  node.addEventListener('click', action);
+  return node;
+}
+
+function renderShelf() {
+  for (const group of shelf) {
+    const section = element('section', '', 'shelf-group');
+    const list = element('ul', '', 'shelf-grid');
+    for (const item of group.books) {
+      const open = item.id === book.id;
+      const row = element('li');
+      const tile = element(open ? 'a' : 'div', '', 'shelf-entry' + (open ? ' shelf-open' : ''));
+      if (open) tile.href = '#read';
+      tile.append(element('span', item.label, 'shelf-label'), element('strong', item.title),
+        element('span', open ? 'Open trial →' : '🔒 Locked', 'shelf-status'));
+      row.append(tile);
+      list.append(row);
+    }
+    section.append(element('h2', group.name), list);
+    $('shelf-groups').append(section);
+  }
+}
+
+function showCurrentView(focus = false) {
+  const reading = location.hash === '#read';
+  $('shelf').hidden = reading;
+  $('read').hidden = !reading;
+  document.title = `${reading ? book.title : 'Bookshelf'} · Block Library`;
+  if (!reading) stopReading();
+  if (focus) $(reading ? 'book-title' : 'shelf-title').focus();
+}
+
+function renderReading() {
+  const i = progress.index;
+  const tap = step === 'main' && !progress.complete.has(i) && book.qs[i].k === 'tap';
+  const paragraph = element('p', '', 'reading');
+  if (tap) {
+    const sentences = book.sents[i].map((text, index) => button(text, () => {
+      chosenSentence = index;
+      sentences.forEach((sentence, number) => sentence.setAttribute('aria-pressed', String(number === index)));
+      $('check-answer').disabled = false;
+      $('feedback').textContent = '';
+    }, 'sentence'));
+    sentences.forEach((sentence, index) => {
+      sentence.setAttribute('aria-pressed', String(index === chosenSentence));
+      paragraph.append(sentence, ' ');
+    });
+  } else {
+    paragraph.textContent = book.paras[i];
+  }
+
+  $('reading').replaceChildren(paragraph);
+  const content = book.paras[i].toLowerCase();
+  const glossary = book.words.filter(([word]) => content.includes(word.toLowerCase().split(/[ (]/)[0].slice(0, 5)));
+  const phrases = book.phrases?.[i] || [];
+  if (glossary.length || phrases.length) {
+    const details = element('details');
+    const terms = element('dl');
+    for (const [word, definition] of glossary) terms.append(element('dt', word), element('dd', definition));
+    for (const phrase of phrases) {
+      const translation = element('dd', phrase.zh);
+      translation.lang = 'zh-CN';
+      terms.append(element('dt', phrase.en), translation);
+    }
+    details.append(element('summary', 'Words and phrases'), terms);
+    $('reading').append(details);
+  }
+
+  const translations = book.translations?.[i];
+  if (translations?.length) {
+    const details = element('details');
+    const list = element('ol', '', 'translations');
+    list.lang = 'zh-CN';
+    list.append(...translations.map(text => element('li', text)));
+    details.append(element('summary', 'Chinese translation'), list);
+    $('reading').append(details);
+  }
+  if (i === 0) $('reading').append(element('p', book.from, 'attribution'));
+}
+
+function renderChoices(form, values, label) {
+  const options = element('fieldset', '', 'options');
+  options.append(element('legend', label, 'visually-hidden'));
+  for (const value of values) {
+    const row = element('label', '', 'option');
+    const input = element('input');
+    input.type = 'radio';
+    input.name = 'answer';
+    input.value = value;
+    row.append(input, element('span', value));
+    options.append(row);
+  }
+  form.append(options);
+}
+
+function renderOrder(form, quick) {
+  const options = element('div', '', 'options');
+  const [first, second, third] = quick.idx;
+  const choices = [third, first, second].map(index => {
+    const item = button('', () => {
+      if (!sentenceOrder.includes(index)) sentenceOrder.push(index);
+      syncOrder();
+    }, 'option');
+    const number = element('span', '', 'order-index');
+    number.setAttribute('aria-hidden', 'true');
+    item.append(number, element('span', book.sents[progress.index][index]));
+    return {item, index, number};
+  });
+  const reset = button('Reset order', () => { sentenceOrder = []; syncOrder(); });
+  const status = element('p', '', 'hint');
+  status.setAttribute('role', 'status');
+
+  function syncOrder() {
+    for (const {item, index, number} of choices) {
+      const position = sentenceOrder.indexOf(index) + 1;
+      item.setAttribute('aria-pressed', String(position > 0));
+      number.textContent = position || '·';
+    }
+    status.textContent = `${sentenceOrder.length} of ${quick.idx.length} selected`;
+    $('check-answer').disabled = sentenceOrder.length !== quick.idx.length;
+    $('feedback').textContent = '';
+  }
+
+  options.append(...choices.map(({item}) => item), status);
+  form.append(options);
+  return {reset, syncOrder};
+}
+
+function showFeedback(message, correct = false) {
+  const feedback = $('feedback');
+  feedback.classList.toggle('correct', correct);
+  feedback.textContent = message;
+}
+
+function renderRune(parent) {
+  const rune = book.rune;
+  if (!rune || progress.index + 1 !== rune.page) return;
+  const area = element('section', '', 'rune');
+  area.append(element('h3', 'Hidden rune'));
+  if (progress.runeSolved) {
+    area.append(element('p', 'Rune found.', 'hint success'));
+  } else {
+    const form = element('form');
+    const prompt = element('label', rune.riddle, 'hint');
+    prompt.htmlFor = 'rune-answer';
+    const input = element('input');
+    input.id = 'rune-answer';
+    input.type = 'text';
+    input.required = true;
+    input.autocomplete = 'off';
+    const submit = element('button', 'Check rune', 'button');
+    submit.type = 'submit';
+    const result = element('p', '', 'feedback');
+    result.setAttribute('role', 'status');
+    form.append(prompt, element('div', '', 'actions'), result);
+    form.querySelector('.actions').append(input, submit);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if ([rune.word, ...rune.forms].includes(input.value.trim().toLowerCase())) {
+        progress.runeSolved = true;
+        saveProgress();
+        result.classList.add('correct');
+        result.textContent = 'Rune found.';
+        input.disabled = submit.disabled = true;
+      } else {
+        result.textContent = rune.hint;
+      }
+    });
+    area.append(form);
+  }
+  parent.append(area);
+}
+
+function renderCheck(focus = false) {
+  const i = progress.index;
+  const activity = $('activity');
+  const question = book.qs[i];
+  const quick = book.qs2[i];
+  activity.replaceChildren();
+  if (progress.complete.has(i)) {
+    const title = element('h3', 'Page complete', 'success');
+    title.tabIndex = -1;
+    activity.append(title, element('p', question.ex, 'hint'));
+    if (progress.complete.size === pageCount) activity.append(element('p', 'You finished Which Kind of Fun?', 'hint'));
+    renderRune(activity);
+    if (focus) title.focus({preventScroll: true});
+    return;
+  }
+
+  if (step === 'explanation') {
+    const title = element('h3', 'Correct', 'success');
+    title.tabIndex = -1;
+    const next = button('Continue to quick check', () => { step = 'quick'; renderCheck(true); }, 'button primary');
+    const actions = element('div', '', 'actions');
+    actions.append(next);
+    activity.append(title, element('p', question.ex, 'hint'), actions);
+    if (focus) title.focus({preventScroll: true});
+    return;
+  }
+
+  const form = element('form');
+  let order;
+  let title;
+  if (step === 'main') {
+    title = element('h3', question.q, 'question');
+    form.append(title);
+    if (question.k === 'tap') {
+      form.append(element('p', 'Select one sentence in the reading, then check your answer.', 'hint'));
+    } else {
+      const choices = [...question.w];
+      choices.splice((i + 1) % (choices.length + 1), 0, question.a);
+      renderChoices(form, choices, question.q);
+    }
+  } else if (quick.k === 'order') {
+    title = element('h3', 'Quick check · Put the sentences in order', 'question');
+    form.append(title, element('p', 'Select the sentences in the order they appear in the reading.', 'hint'));
+    order = renderOrder(form, quick);
+  } else {
+    title = element('h3', 'Quick check · Complete the sentence', 'question');
+    form.append(title, element('p', book.sents[i][quick.s].replace(quick.token, '_____'), 'hint'));
+    renderChoices(form, [...quick.opts.slice(1), quick.opts[0]], 'Choose the missing word');
+  }
+  title.tabIndex = -1;
+
+  const actions = element('div', '', 'actions');
+  const check = element('button', 'Check answer', 'button primary');
+  check.id = 'check-answer';
+  check.type = 'submit';
+  check.disabled = true;
+  actions.append(check);
+  if (order) actions.append(order.reset);
+  const feedback = element('p', '', 'feedback');
+  feedback.id = 'feedback';
+  feedback.setAttribute('role', 'status');
+  form.append(actions, feedback);
+  form.addEventListener('change', () => { check.disabled = false; feedback.textContent = ''; });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (check.disabled) return;
+    const value = new FormData(form).get('answer');
+    if (step === 'main') {
+      const correct = question.k === 'tap' ? question.a.includes(chosenSentence) : value === question.a;
+      if (!correct) { showFeedback('Try again. Look for evidence in the reading.'); return; }
+      step = 'explanation';
+      renderReading();
+    } else {
+      const correct = quick.k === 'order' ? quick.idx.every((index, position) => index === sentenceOrder[position]) : value === quick.w;
+      if (!correct) { showFeedback('Try again. Check the reading for a clue.'); return; }
+      progress.complete.add(i);
+      saveProgress();
+      renderNavigation();
+    }
+    renderCheck(true);
+  });
+  activity.append(form);
+  if (order) order.syncOrder();
+  if (focus) title.focus({preventScroll: true});
+}
+
+function renderNavigation() {
+  $('page-label').textContent = `Page ${progress.index + 1} of ${pageCount}`;
+  $('progress').textContent = `${progress.complete.size} of ${pageCount} complete`;
+  $('back').disabled = progress.index === 0;
+  $('next').disabled = progress.index === pageCount - 1;
+  for (const [index, page] of pageButtons.entries()) {
+    const complete = progress.complete.has(index);
+    page.setAttribute('aria-label', `Page ${index + 1}${complete ? ', complete' : ''}`);
+    page.classList.toggle('complete', complete);
+    if (index === progress.index) page.setAttribute('aria-current', 'page');
+    else page.removeAttribute('aria-current');
+  }
+}
+
+function stopReading() {
+  if (speaking) window.speechSynthesis.cancel();
+  speaking = null;
+  $('listen').textContent = 'Read aloud';
+}
+
+function openPage(index, focus = true) {
+  if (index < 0 || index >= pageCount) return;
+  stopReading();
+  progress.index = index;
+  step = 'main';
+  chosenSentence = null;
+  sentenceOrder = [];
+  renderReading();
+  renderCheck();
+  renderNavigation();
+  saveProgress();
+  if (focus) $('book-title').focus();
+}
+
+if (book.illustration?.startsWith('data:image/')) {
+  $('illustration').src = book.illustration;
+  $('illustration').hidden = false;
+}
+$('listen').hidden = !speechAvailable;
+$('listen').addEventListener('click', () => {
+  if (speaking) { stopReading(); return; }
+  const utterance = new SpeechSynthesisUtterance(book.paras[progress.index]);
+  utterance.lang = 'en-US';
+  utterance.rate = .9;
+  speaking = utterance;
+  $('listen').textContent = 'Stop reading';
+  utterance.onend = utterance.onerror = () => { if (speaking === utterance) stopReading(); };
+  window.speechSynthesis.speak(utterance);
+});
+$('back').addEventListener('click', () => openPage(progress.index - 1));
+$('next').addEventListener('click', () => openPage(progress.index + 1));
+for (let index = 0; index < pageCount; index++) {
+  const page = button(String(index + 1), () => { if (index !== progress.index) openPage(index); }, '');
+  pageButtons.push(page);
+  $('pages').append(page);
+}
+openPage(progress.index, false);
+renderShelf();
+showCurrentView();
+window.addEventListener('hashchange', () => showCurrentView(true));
+</script>
+</body>
+</html>
